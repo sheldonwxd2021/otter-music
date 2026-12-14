@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { Env } from "../../types/hono";
+import { requestWeapi } from "@otter-music/shared";
 import {
   getSongUrl,
   getUserPlaylists,
@@ -593,6 +594,28 @@ neteaseRoutes.post("/playlist/sub", async (c) => {
   }>();
   try {
     const res = await toggleSubPlaylist(id, shouldSub, cookie);
+    return c.json(res);
+  } catch (e: any) {
+    return c.json({ error: e.message }, 500);
+  }
+});
+
+/**
+ * Generic WEAPI proxy: the web frontend cannot call music.163.com
+ * directly (CORS), so all weapi requests go through our backend.
+ * Only music.163.com/weapi/* URLs are allowed.
+ */
+neteaseRoutes.post("/weapi", async (c) => {
+  const { url, data, cookie } = await c.req.json<{
+    url: string;
+    data?: Record<string, unknown>;
+    cookie?: string;
+  }>();
+  if (!url || !url.startsWith("https://music.163.com/weapi/")) {
+    return c.json({ error: "invalid weapi url" }, 400);
+  }
+  try {
+    const res = await requestWeapi(url, data || {}, cookie || "");
     return c.json(res);
   } catch (e: any) {
     return c.json({ error: e.message }, 500);

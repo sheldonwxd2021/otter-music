@@ -191,6 +191,13 @@ async function requestWeapi<T = unknown>(
   cookie: string = ""
 ) {
   const finalCookie = resolveRequestCookie(cookie);
+  if (!IS_NATIVE) {
+    // Web cannot call music.163.com directly (CORS); use our backend.
+    return fetchLocalApi<{ data: T; cookie?: string }>(
+      "/music-api/netease/weapi",
+      { url, data, cookie: finalCookie }
+    );
+  }
   const headers = buildHeaders(finalCookie, PC_USER_AGENT);
   const params = new URLSearchParams(
     (await weapi(data)) as Record<string, string>
@@ -332,12 +339,18 @@ export const getUserPlaylists = async (
         offset: "0",
         includeVideo: "true",
       });
-      const headers = buildHeaders(finalCookie, PC_USER_AGENT);
-      const { data } = await crossFetch(`${BASE_URL}/api/user/playlist`, {
-        method: "POST",
-        headers,
-        body: params.toString(),
-      });
+      const { data } = IS_NATIVE
+        ? await crossFetch(`${BASE_URL}/api/user/playlist`, {
+            method: "POST",
+            headers: buildHeaders(finalCookie, PC_USER_AGENT),
+            body: params.toString(),
+          })
+        : {
+            data: await fetchLocalApi("/music-api/netease/user-playlists", {
+              userId,
+              cookie: finalCookie,
+            }),
+          };
       const r = data as { playlist: UserPlaylist[]; code: number };
       if (r.code !== 200)
         throw new Error(`NetEase user playlists error: ${r.code}`);
