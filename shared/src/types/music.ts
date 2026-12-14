@@ -124,16 +124,15 @@ export interface SourceConfig {
   visible: boolean;
 }
 
+// Dongger: only sources verified working on the web deployment.
+// Removed joox/kuwo (GD Studio down, no fallback), bilibili (412 risk
+// control from Cloudflare IPs) and qq (search returns empty).
 export const DEFAULT_SOURCE_CONFIGS: SourceConfig[] = [
   { source: "netease", enabled: true, visible: true },
   { source: "_netease", enabled: true, visible: true },
-  { source: "joox", enabled: true, visible: true },
-  { source: "bilibili", enabled: true, visible: true },
-  { source: "kuwo", enabled: false, visible: true },
-  { source: "migu", enabled: false, visible: true },
-  { source: "qq", enabled: false, visible: true },
+  { source: "migu", enabled: true, visible: true },
   { source: "higequ", enabled: false, visible: true },
-  { source: "jamendo", enabled: false, visible: false },
+  { source: "jamendo", enabled: false, visible: true },
 ];
 
 export type MusicSource =
