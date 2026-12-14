@@ -7,9 +7,9 @@ import type { AudioFormat } from "@otter-music/shared";
  */
 export const STORAGE_CONFIG = {
   // 根目录名称
-  BASE_NAME: "OtterMusic",
+  BASE_NAME: "Dongger",
   // 基础路径（相对于根）
-  ROOT: "Download/OtterMusic",
+  ROOT: "Download/Dongger",
   // 公共目录枚举
   BASE_DIR: Directory.ExternalStorage,
 } as const;

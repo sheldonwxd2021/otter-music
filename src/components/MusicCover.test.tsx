@@ -397,7 +397,7 @@ describe("MusicCover native save", () => {
     expect(globalThis.fetch).not.toHaveBeenCalled();
     expect(Filesystem.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: expect.stringMatching(/Pictures\/OtterMusic\/cover\.jpg$/),
+        path: expect.stringMatching(/Pictures\/Dongger\/cover\.jpg$/),
         data: "native-base64",
         directory: "EXTERNAL_STORAGE",
         recursive: true,
@@ -419,7 +419,7 @@ describe("MusicCover native save", () => {
 
     expect(Filesystem.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: expect.stringMatching(/Pictures\/OtterMusic\/cover\.webp$/),
+        path: expect.stringMatching(/Pictures\/Dongger\/cover\.webp$/),
       })
     );
   });
@@ -436,7 +436,7 @@ describe("MusicCover native save", () => {
 
     expect(Filesystem.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: expect.stringMatching(/Pictures\/OtterMusic\/cover\.png$/),
+        path: expect.stringMatching(/Pictures\/Dongger\/cover\.png$/),
       })
     );
   });
@@ -453,7 +453,7 @@ describe("MusicCover native save", () => {
 
     expect(Filesystem.writeFile).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: expect.stringMatching(/Pictures\/OtterMusic\/cover\.jpg$/),
+        path: expect.stringMatching(/Pictures\/Dongger\/cover\.jpg$/),
       })
     );
   });

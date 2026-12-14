@@ -113,9 +113,9 @@ export default defineConfig({
       filename: "sw.ts",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "Otter Music",
-        short_name: "Otter Music",
-        description: "水獭音乐 - 开源免费音乐播放器",
+        name: "Dongger",
+        short_name: "Dongger",
+        description: "Dongger - 开源免费音乐播放器",
         theme_color: "#58c9aa",
         background_color: "#f9fbfc",
         display: "standalone",

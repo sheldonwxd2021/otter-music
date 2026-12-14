@@ -210,7 +210,7 @@ export function MusicCover({
       }
 
       const filename = `${stem}.${detectImageExt(base64)}`;
-      const path = `Pictures/OtterMusic/${filename}`;
+      const path = `Pictures/Dongger/${filename}`;
       try {
         await Filesystem.writeFile({
           path,
@@ -218,7 +218,7 @@ export function MusicCover({
           directory: Directory.ExternalStorage,
           recursive: true,
         });
-        toast.success("已保存到 Pictures/OtterMusic");
+        toast.success("已保存到 Pictures/Dongger");
       } catch (e) {
         logger.error("MusicCover", "写入封面失败", toError(e), {
           path,
