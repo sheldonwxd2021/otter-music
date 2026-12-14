@@ -90,10 +90,21 @@ async function metingFallback(
         const metingType = type === "url" ? "url" : "pic";
         const url = `${base}?server=${server}&type=${metingType}&id=${encodeURIComponent(query.id || "")}`;
         if (type === "pic") return { url };
-        const res = await fetchWithTimeout(url);
-        const finalUrl = res.url;
-        if (res.ok && finalUrl && !finalUrl.includes("meting")) {
-          return { url: finalUrl, br: 0, size: 0 };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const res = await fetch(url, {
+            headers: { "User-Agent": UA },
+            redirect: "manual",
+            signal: controller.signal,
+          });
+          const location = res.headers.get("location");
+          if (location) return { url: location, br: 0, size: 0 };
+          if (res.ok && res.url && !res.url.includes("meting")) {
+            return { url: res.url, br: 0, size: 0 };
+          }
+        } finally {
+          clearTimeout(timer);
         }
       } else if (type === "lyric") {
         const url = `${base}?server=${server}&type=lrc&id=${encodeURIComponent(query.id || "")}`;
