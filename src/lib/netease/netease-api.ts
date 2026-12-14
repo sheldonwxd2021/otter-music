@@ -250,6 +250,13 @@ export async function getSongUrl(
 > {
   const realId = id.replace(/^(netrack_|ne_track_)/, "");
   const finalCookie = resolveRequestCookie(cookie);
+  if (!IS_NATIVE) {
+    return fetchLocalApi("/music-api/netease/song-url", {
+      id: realId,
+      br,
+      cookie: finalCookie,
+    });
+  }
   const level = LEVEL_MAP[br] || "standard";
 
   return requestWeapi<{ data: { url: string; br: number; size: number }[] }>(
@@ -348,12 +355,16 @@ export const getRecommendPlaylists = async (
   const res = await cachedFetch<MarketPlaylist[]>(
     `netease:v2:recommend:${finalCookie.slice(-16)}`,
     async () => {
-      // 直连
-      const r = await requestWeapi<{ result: RecommendPlaylist[] }>(
-        `${BASE_URL}/weapi/personalized/playlist`,
-        { limit: 20, total: true, n: 1000 },
-        finalCookie
-      );
+      const r = IS_NATIVE
+        ? await requestWeapi<{ result: RecommendPlaylist[] }>(
+            `${BASE_URL}/weapi/personalized/playlist`,
+            { limit: 20, total: true, n: 1000 },
+            finalCookie
+          )
+        : await fetchLocalApi<{ data: { result: RecommendPlaylist[] } }>(
+            "/music-api/netease/recommend",
+            { cookie: finalCookie }
+          );
       return (r.data?.result || []).map(toMarketPlaylistFromRecommend);
     },
     TTL_SHORT
@@ -462,11 +473,19 @@ export async function search(
     limit: String(limit),
   });
 
-  const { data } = await crossFetch(`${BASE_URL}/api/search/pc`, {
-    method: "POST",
-    headers,
-    body: params.toString(),
-  });
+  const { data } = IS_NATIVE
+    ? await crossFetch(`${BASE_URL}/api/search/pc`, {
+        method: "POST",
+        headers,
+        body: params.toString(),
+      })
+    : await fetchLocalApi<{ data: unknown }>("/music-api/netease/search", {
+        keyword,
+        type,
+        page,
+        limit,
+        cookie: finalCookie,
+      });
   return {
     data: data as {
       result: {
@@ -558,6 +577,12 @@ export const getLyric = (id: string, cookie: string = "") =>
       }>
     > => {
       const finalCookie = resolveRequestCookie(cookie);
+      if (!IS_NATIVE) {
+        return fetchLocalApi("/music-api/netease/lyric", {
+          id: id.replace(/^(netrack_|ne_track_)/, ""),
+          cookie: finalCookie,
+        });
+      }
       return requestWeapi<{
         lrc: { lyric: string };
         tlyric: { lyric: string };
@@ -592,11 +617,16 @@ export const getToplist = async (
   const res = await cachedFetch<MarketPlaylist[]>(
     `netease:v2:toplist:${finalCookie.slice(-16)}`,
     async () => {
-      const r = await requestWeapi<{ list: Toplist[] }>(
-        `${BASE_URL}/weapi/toplist/detail`,
-        {},
-        finalCookie
-      );
+      const r = IS_NATIVE
+        ? await requestWeapi<{ list: Toplist[] }>(
+            `${BASE_URL}/weapi/toplist/detail`,
+            {},
+            finalCookie
+          )
+        : await fetchLocalApi<{ data: { list: Toplist[] } }>(
+            "/music-api/netease/toplist",
+            { cookie: finalCookie }
+          );
       return r.data.list.map(toMarketPlaylistFromToplist);
     },
     TTL_SHORT
@@ -835,11 +865,16 @@ export const getPlaylists = (
     `netease:playlists:${cat}:${order}:${limit}:${offset}`,
     async () => {
       const finalCookie = resolveRequestCookie(cookie);
-      const res = await requestWeapi<{ playlists: UserPlaylist[] }>(
-        `${BASE_URL}/weapi/playlist/list`,
-        { cat, order, limit, offset, total: true },
-        finalCookie
-      );
+      const res = IS_NATIVE
+        ? await requestWeapi<{ playlists: UserPlaylist[] }>(
+            `${BASE_URL}/weapi/playlist/list`,
+            { cat, order, limit, offset, total: true },
+            finalCookie
+          )
+        : await fetchLocalApi<{ data: { playlists: UserPlaylist[] } }>(
+            "/music-api/netease/playlists",
+            { cat, order, limit, offset, cookie: finalCookie }
+          );
       return res.data.playlists.map(toMarketPlaylistFromUserPlaylist);
     },
     TTL_SHORT // 广场分类歌单变动较快
@@ -850,11 +885,16 @@ export const searchSuggest = (keyword: string, cookie: string = "") =>
     `netease:suggest:${keyword}`,
     async () => {
       const finalCookie = resolveRequestCookie(cookie);
-      const res = await requestWeapi<{ result: SearchSuggestResult }>(
-        `${BASE_URL}/weapi/search/suggest/web`,
-        { s: keyword },
-        finalCookie
-      );
+      const res = IS_NATIVE
+        ? await requestWeapi<{ result: SearchSuggestResult }>(
+            `${BASE_URL}/weapi/search/suggest/web`,
+            { s: keyword },
+            finalCookie
+          )
+        : await fetchLocalApi<{ data: { result: SearchSuggestResult } }>(
+            "/music-api/netease/search/suggest",
+            { keyword, cookie: finalCookie }
+          );
       return res.data?.result || {};
     },
     TTL_SHORT
